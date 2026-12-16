@@ -6,8 +6,11 @@ export interface EnvironmentConfig {
     name: string;
     baseURL: string;
     apiBaseURL: string;
+    authBaseURL: string;
     username: string;
     password: string;
+    apiUsername: string;
+    apiPassword: string;
 }
 
 export function getEnvironment(): EnvironmentConfig {
@@ -48,8 +51,11 @@ export function getEnvironment(): EnvironmentConfig {
         name: environmentName,
         baseURL: getRequiredValue(process.env.BASE_URL, 'BASE_URL'),
         apiBaseURL: getRequiredValue(process.env.API_BASE_URL, 'API_BASE_URL'),
+        authBaseURL: getRequiredValue(process.env.AUTH_BASE_URL, 'AUTH_BASE_URL'),
         username: getRequiredValue(process.env.USER_NAME, 'USER_NAME'),
-        password: getRequiredValue(process.env.PASSWORD, 'PASSWORD')
+        password: getRequiredValue(process.env.PASSWORD, 'PASSWORD'),
+        apiUsername: getRequiredValue(process.env.API_USER_NAME, 'API_USER_NAME'),
+        apiPassword: getRequiredValue(process.env.API_PASSWORD, 'API_PASSWORD')
     };
 }
 

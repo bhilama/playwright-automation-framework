@@ -1,7 +1,7 @@
 import { expect, test } from "../../src/fixtures/test-fixtures";
 import { CreatePostRequest } from "../../src/api/models/CreatePostRequest";
 import { UpdatePostRequest } from "../../src/api/models/UpdatePostRequest";
-import { PatchPostRequest } from "../../src/api/models/PatchPostRequest";
+
 
 test('This is GET request.', async ( {apiClient, logger}) => {
     logger.info('Starting GET API test.');

@@ -4,9 +4,11 @@ import { LoginPage } from '../pages/LoginPage';
 import { DashboardPage } from '../pages/DashboardPage';
 
 import { BaseApiClient } from '../api/BaseApiClient';
+import { AuthManager } from '../api/AuthManager';
 
 import { Logger } from '../utilities/Logger';
 import { getEnvironment } from '../config/environment';
+import { env } from 'node:process';
 
 const environment = getEnvironment();
 
@@ -39,7 +41,17 @@ export const test = base.extend<TestFixtures>({
     },
 
     apiClient: async ({request, logger}, use) => {
-        const apiClient = new BaseApiClient(request, logger, environment.apiBaseURL);
+        //Create AuthManager object
+        const authManager = new AuthManager(
+            request,
+            logger,
+            environment.authBaseURL,
+            environment.apiUsername,
+            environment.apiPassword
+        )
+
+
+        const apiClient = new BaseApiClient(request, logger, environment.apiBaseURL, authManager);
 
         await use(apiClient);
     },
