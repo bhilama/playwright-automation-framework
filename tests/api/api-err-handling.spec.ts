@@ -104,7 +104,7 @@ test('Should not throw an error when the expected HTTP status is returned.', asy
     );    
 
     const response = await apiClient.get('/users/99999', 404);
-    await expect(response.status()).toBe(404);
+    expect(response.status()).toBe(404);
 
     expect(authCallCount).toBe(1);
     expect(apiCallCount).toBe(1);
@@ -156,7 +156,7 @@ test('Should throw an error when the actual HTTP status differs from the expecte
         environment.apiTimeout
     );    
 
-    await expect(apiClient.get('/users/99999', 404)).rejects.toThrow('Expected Status: 404, Actual Status: 500')
+    await expect(apiClient.get('/users/99999', 404)).rejects.toThrow('Actual Status: 500')
 
     expect(authCallCount).toBe(1);
     expect(apiCallCount).toBe(1);

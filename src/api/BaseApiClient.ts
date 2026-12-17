@@ -80,7 +80,7 @@ export class BaseApiClient {
         if(expectedStatus !== undefined && response.status() !== expectedStatus){            
             throw new Error(`API request failed. Method: ${method}, URL: ${url}, Actual Status: ${response.status()}`);            
         }
-        if(expectedStatus === undefined && response.status() < 200 || response.status() >= 300){
+        if(expectedStatus === undefined && (response.status() < 200 || response.status() >= 300)){
             throw new Error(`API request failed. Method: ${method}, URL: ${url}, Actual Status: ${response.status()}`);
         }        
         return response;        
