@@ -7,6 +7,7 @@ test('This is GET request.', async ( {apiClient, logger}) => {
     logger.info('Starting GET API test.');
 
     const response = await apiClient.get('/posts/1');
+    
 
     expect(response.status()).toBe(200);
 

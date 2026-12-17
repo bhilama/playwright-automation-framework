@@ -51,7 +51,7 @@ export const test = base.extend<TestFixtures>({
         )
 
 
-        const apiClient = new BaseApiClient(request, logger, environment.apiBaseURL, authManager);
+        const apiClient = new BaseApiClient(request, logger, environment.apiBaseURL, authManager, environment.apiTimeout);
 
         await use(apiClient);
     },

@@ -11,6 +11,7 @@ export interface EnvironmentConfig {
     password: string;
     apiUsername: string;
     apiPassword: string;
+    apiTimeout:number;
 }
 
 export function getEnvironment(): EnvironmentConfig {
@@ -46,6 +47,12 @@ export function getEnvironment(): EnvironmentConfig {
         );
     }
 
+    const apiTimeout = Number(getRequiredValue(process.env.API_TIMEOUT, 'API_TIMEOUT'));
+
+    if(!Number.isFinite(apiTimeout) || apiTimeout <=0){
+        throw new Error('API_TIMEOUT must be a valid posititve number');
+    }
+
     
     return {
         name: environmentName,
@@ -55,7 +62,8 @@ export function getEnvironment(): EnvironmentConfig {
         username: getRequiredValue(process.env.USER_NAME, 'USER_NAME'),
         password: getRequiredValue(process.env.PASSWORD, 'PASSWORD'),
         apiUsername: getRequiredValue(process.env.API_USER_NAME, 'API_USER_NAME'),
-        apiPassword: getRequiredValue(process.env.API_PASSWORD, 'API_PASSWORD')
+        apiPassword: getRequiredValue(process.env.API_PASSWORD, 'API_PASSWORD'),
+        apiTimeout
     };
 }
 

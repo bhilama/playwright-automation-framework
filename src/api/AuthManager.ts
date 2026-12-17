@@ -47,7 +47,7 @@ export class AuthManager{
 
         this.storeToken(tokenResponse);
 
-        this.logger.info(`Authentication token generated successfully.\n ${JSON.stringify(tokenResponse, null, 2)}`);
+        this.logger.info(`Authentication token generated successfully.`);
 
         return tokenResponse;
     }

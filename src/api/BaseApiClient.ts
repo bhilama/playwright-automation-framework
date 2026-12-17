@@ -1,6 +1,7 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import { Logger } from '../utilities/Logger';
 import { AuthManager } from './AuthManager';
+import { error } from 'node:console';
 
 export class BaseApiClient {
 
@@ -8,42 +9,45 @@ export class BaseApiClient {
     private logger: Logger;
     private baseURL: string;
     private authManager: AuthManager;
+    private apiTimeout: number
 
-    constructor(request: APIRequestContext, logger: Logger, baseURL: string, authManager: AuthManager) {
+    constructor(request: APIRequestContext, logger: Logger, baseURL: string, authManager: AuthManager, apiTimeout: number) {
         this.request = request;
         this.logger = logger;
         this.baseURL = baseURL;
         this.authManager = authManager;
+        this.apiTimeout = apiTimeout;
     }
 
-    async get(endpoint: string): Promise<APIResponse> {
-        return this.sendRequest('GET', endpoint);
+    async get(endpoint: string, expectedStatus?: number): Promise<APIResponse> {
+        return this.sendRequest('GET', endpoint, undefined, expectedStatus);
     };
 
 
-    async post<T>(endpoint: string, requestBody: T ): Promise<APIResponse>{        
-        return this.sendRequest('POST', endpoint, requestBody);
+    async post<T>(endpoint: string, requestBody: T, expectedStatus?: number): Promise<APIResponse>{        
+        return this.sendRequest('POST', endpoint, requestBody, expectedStatus);
     };
 
 
-    async put<T>(endpoint: string, requestBody: T): Promise<APIResponse>{        
-        return this.sendRequest('PUT', endpoint, requestBody);
+    async put<T>(endpoint: string, requestBody: T, expectedStatus?: number): Promise<APIResponse>{        
+        return this.sendRequest('PUT', endpoint, requestBody, expectedStatus);
     };
 
 
-    async patch<T>(endpoint: string, requestBody: T): Promise<APIResponse>{
-        return this.sendRequest('PATCH', endpoint, requestBody);
+    async patch<T>(endpoint: string, requestBody: T, expectedStatus?: number): Promise<APIResponse>{
+        return this.sendRequest('PATCH', endpoint, requestBody, expectedStatus);
     };
 
 
-    async delete(endpoint: string): Promise<APIResponse>{
-        return this.sendRequest('DELETE', endpoint);
+    async delete(endpoint: string, expectedStatus?: number): Promise<APIResponse>{
+        return this.sendRequest('DELETE', endpoint, undefined, expectedStatus);
     };
 
     private async sendRequest(
         method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
         endpoint: string,
-        requestBody?: unknown 
+        requestBody?: unknown,
+        expectedStatus?: number 
     ): Promise<APIResponse>{
 
         const url = new URL(endpoint, this.baseURL).toString();
@@ -56,14 +60,29 @@ export class BaseApiClient {
             Authorization: `Bearer ${token}`
         };
 
-        const response = await this.request.fetch(url, {
+        let response: APIResponse;
+
+        try{
+        response = await this.request.fetch(url, {
             method: method,
             headers: headers,
-            data: requestBody
+            data: requestBody,
+            timeout: this.apiTimeout
         });
+
+            }catch(err){
+            this.logger.error(`Exception encountered: ${err}`);
+            throw err;       
+        }
 
         this.logger.info(`${method} response status: ${response.status()}`);
 
-        return response;
-    };
+        if(expectedStatus !== undefined && response.status() !== expectedStatus){            
+            throw new Error(`API request failed. Method: ${method}, URL: ${url}, Actual Status: ${response.status()}`);            
+        }
+        if(expectedStatus === undefined && response.status() < 200 || response.status() >= 300){
+            throw new Error(`API request failed. Method: ${method}, URL: ${url}, Actual Status: ${response.status()}`);
+        }        
+        return response;        
+    }
 }
