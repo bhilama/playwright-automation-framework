@@ -2,12 +2,11 @@ import { test, expect } from '../../src/fixtures/test-fixtures';
 import { AuthManager } from "../../src/api/AuthManager";
 import { getEnvironment } from '../../src/config/environment';
 import { BaseApiClient } from '../../src/api/BaseApiClient';
-import { json } from 'node:stream/consumers';
 
+
+const environment = getEnvironment();
 
 test('should generate access and refresh token.', async ({request, logger}) => {
-
-    const environment = getEnvironment();
 
     const authManager = new AuthManager(
         request,
@@ -118,7 +117,7 @@ test('should attach token to outgoing HTTP requests', async ({logger}) =>{
     let authCallCount = 0;
     let apiCallCount = 0;
     let capturedHeaders: any[] = [];
-
+    
     const mockRequest = {
         post: async () => {
             authCallCount++;
@@ -157,7 +156,8 @@ test('should attach token to outgoing HTTP requests', async ({logger}) =>{
         mockRequest,
         logger,
         'https://dummy-api-server.com',
-        authManager
+        authManager,
+        environment.apiTimeout
     );    
 
     await Promise.all([
@@ -220,7 +220,8 @@ test('If token generation fails while five concurrent requests are waiting', asy
         mockRequest,
         logger,
         'https://dummy-api-server.com',
-        authManager
+        authManager,
+        environment.apiTimeout
     );    
 
     const results = await Promise.allSettled([
@@ -291,7 +292,8 @@ test('If token generation fails remaining subsequent request attempt the authent
         mockRequest,
         logger,
         'https://dummy-api-server.com',
-        authManager
+        authManager,
+        environment.apiTimeout
     );    
 
     const results = await Promise.allSettled([
