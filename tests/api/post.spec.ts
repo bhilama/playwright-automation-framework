@@ -3,7 +3,8 @@ import { CreatePostRequest } from "../../src/api/models/CreatePostRequest";
 import { UpdatePostRequest } from "../../src/api/models/UpdatePostRequest";
 
 
-test('This is GET request.', async ( {apiClient, logger}) => {
+
+test('Should validate response returned by GET method', async ( {apiClient, validator, logger}) => {
     logger.info('Starting GET API test.');
 
     const response = await apiClient.get('/posts/1');
@@ -12,9 +13,18 @@ test('This is GET request.', async ( {apiClient, logger}) => {
     expect(response.status()).toBe(200);
 
     const responseBody = await response.json();
-    expect(responseBody.userId).toBe(1);
 
-    logger.info(await response.text());
+    const rules = [
+        {fieldName: 'userId', type: 'number', required: true, expectedValue: 1},
+        {fieldName: 'id', type: 'number', required: true},
+        {fieldName: 'title', type: 'string', required: true},
+        {fieldName: 'body', type: 'string', required: true}
+    ]
+
+    expect(() => validator.validateResponse(responseBody, rules)).not.toThrow();
+
+
+    logger.info(JSON.stringify(responseBody, null, 2));
 });
 
 test('Create POST request', async ( { apiClient, logger}) => {
