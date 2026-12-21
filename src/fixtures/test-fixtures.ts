@@ -1,14 +1,11 @@
 import { test as base, expect } from '@playwright/test';
-
 import { LoginPage } from '../pages/LoginPage';
 import { DashboardPage } from '../pages/DashboardPage';
-
 import { BaseApiClient } from '../api/BaseApiClient';
 import { AuthManager } from '../api/AuthManager';
-
 import { Logger } from '../utilities/Logger';
 import { getEnvironment } from '../config/environment';
-import { env } from 'node:process';
+import { ResponseValidator } from '../utilities/ResponseValidator';
 
 const environment = getEnvironment();
 
@@ -19,6 +16,7 @@ type TestFixtures = {
     testLifeCycle: void;
     logger: Logger;
     apiClient: BaseApiClient;
+    validator: ResponseValidator;
 };
 
 export const test = base.extend<TestFixtures>({
@@ -55,6 +53,9 @@ export const test = base.extend<TestFixtures>({
 
         await use(apiClient);
     },
+
+
+    validator: async ({}, use) => await use(new ResponseValidator()),
 
     testLifeCycle: [async ({logger}, use, testInfo) => {
         const testName = testInfo.title;
