@@ -16,15 +16,18 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
-      with:
-        node-version: lts/*
-    - name: Install dependencies
-      run: npm ci
-    - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
+    - name: Build Docker image
+      run: docker build -t playwright-automation-framework:1.0 .
     - name: Run Playwright tests
-      run: npx playwright test
+      run: |
+        docker run --rm --init --ipc=host \
+          -e USER_NAME \
+          -e PASSWORD \
+          -e API_USER_NAME \
+          -e API_PASSWORD \
+          -v "${{ github.workspace }}/playwright-report:/app/playwright-report" \
+          playwright-automation-framework:1.0 \
+          npx playwright test --project=chromium
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
