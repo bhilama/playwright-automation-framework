@@ -27,7 +27,7 @@ jobs:
           -e API_PASSWORD \
           -v "${{ github.workspace }}/playwright-report:/app/playwright-report" \
           playwright-automation-framework:1.0 \
-          npx playwright test --project=chromium
+          npx playwright test
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
