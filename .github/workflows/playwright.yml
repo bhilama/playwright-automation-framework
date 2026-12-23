@@ -50,31 +50,29 @@ jobs:
        key: allure-history-main-${{ github.run_id }}-${{ github.run_attempt }}
        restore-keys: |
         allure-history-main-
-
-    - name: Add previous history to Allure results
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-      run: |
-       if [ -d allure-history ] && [ "$(ls -A allure-history)" ]; then
-        mkdir -p allure-results/history
-        cp -r allure-history/. allure-results/history/
-       fi
+    
     - name: Generate Allure report
       if: ${{ !cancelled() }}
       run: |
         docker run --rm --init \
           -v "${{ github.workspace }}/allure-results:/app/allure-results" \
           -v "${{ github.workspace }}/allure-report:/output" \
+          -v "${{ github.workspace }}/allure-history:/app/allure-history" \
           playwright-automation-framework:1.0 \
           sh -c "npx allure generate allure-results --clean -o /tmp/allure-report && mkdir -p /output && cp -r /tmp/allure-report/. /output/"
-    # Save the newly generated history for the next main run
-    - name: Update Allure history
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !cancelled()
+
+    - name: Verify Allure history
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       run: |
-       mkdir -p allure-history
-       rm -rf allure-history/*
-       if [ -d allure-report/history ]; then
-        cp -r allure-report/history/. allure-history/
-       fi
+        echo "Checking Allure history file..."
+        if [ -f allure-history/history.jsonl ]; then
+          ls -lh allure-history/history.jsonl
+          echo "History file successfully generated."
+        else
+          echo "ERROR: Allure history file was not generated."
+          exit 1
+        fi
+    
     - name: Upload Playwright report
       if: ${{ !cancelled() }}
       uses: actions/upload-artifact@v4
