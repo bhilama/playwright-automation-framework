@@ -9,7 +9,9 @@
   "description": "",
   "devDependencies": {
     "@playwright/test": "^1.63.0",
-    "@types/node": "^26.4.1"
+    "@types/node": "^26.4.1",
+    "allure": "^3.22.1",
+    "allure-playwright": "^3.16.0"
   },
   "dependencies": {
     "dotenv": "^17.4.2"
