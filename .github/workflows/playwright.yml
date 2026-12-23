@@ -33,11 +33,11 @@ jobs:
     - name: Generate Allure report
       if: ${{ !cancelled() }}
       run: |
-        docker run --rm --init 
-        -v "${{ github.workspace }}/allure-results:/app/allure-results" 
-        -v "${{ github.workspace }}/allure-report:/output" 
-        playwright-automation-framework:1.0 
-        sh -c "npx allure generate allure-results --clean -o /tmp/allure-report && mkdir -p /output && cp -r /tmp/allure-report/. /output/"
+        docker run --rm --init \
+          -v "${{ github.workspace }}/allure-results:/app/allure-results" \
+          -v "${{ github.workspace }}/allure-report:/output" \
+          playwright-automation-framework:1.0 \
+          sh -c "npx allure generate allure-results --clean -o /tmp/allure-report && mkdir -p /output && cp -r /tmp/allure-report/. /output/"
 
     - name: Upload Playwright report
       if: ${{ !cancelled() }}
