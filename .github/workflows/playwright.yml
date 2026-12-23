@@ -30,6 +30,27 @@ jobs:
           playwright-automation-framework:1.0 \
           npx playwright test
 
+    # Restore Allure history only for pushes to main
+    - name: Prepare Allure history
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      run: mkdir -p allure-history
+
+    - name: Restore previous Allure history
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      uses: actions/cache@v4
+      with:
+       path: allure-history/
+       key: allure-history-main-${{ github.run_id }}-${{ github.run_attempt }}
+       restore-keys: |
+        allure-history-main-
+
+    - name: Add previous history to Allure results
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      run: |
+       if [ -d allure-history ] && [ "$(ls -A allure-history)" ]; then
+        mkdir -p allure-results/history
+        cp -r allure-history/. allure-results/history/
+       fi
     - name: Generate Allure report
       if: ${{ !cancelled() }}
       run: |
@@ -38,7 +59,15 @@ jobs:
           -v "${{ github.workspace }}/allure-report:/output" \
           playwright-automation-framework:1.0 \
           sh -c "npx allure generate allure-results --clean -o /tmp/allure-report && mkdir -p /output && cp -r /tmp/allure-report/. /output/"
-
+    # Save the newly generated history for the next main run
+    - name: Update Allure history
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !cancelled()
+      run: |
+       mkdir -p allure-history
+       rm -rf allure-history/*
+       if [ -d allure-report/history ]; then
+        cp -r allure-report/history/. allure-history/
+       fi
     - name: Upload Playwright report
       if: ${{ !cancelled() }}
       uses: actions/upload-artifact@v4
