@@ -214,7 +214,7 @@ test('Should propagate an error when a network failure occurs.', async ({logger}
 })
 
 
-test('Should propagate an error when a network timeout occurs.', async ({logger}) =>{
+test('Should propagate an error when a network timeout occurs', async ({logger}) =>{
     let authCallCount = 0;
     let apiCallCount = 0;
     let capturedTimeout: number | undefined;
