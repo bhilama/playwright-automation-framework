@@ -33,9 +33,13 @@ export default defineConfig({
     ['list'],
     ['html', { 
       outputFolder: 'playwright-report',
-      open: 'never'}],
+      open: 'never'
+    }],
     ['allure-playwright', {
-      resultDir: 'allure-results'
+      resultsDir: 'allure-results',
+      environmentInfo: {
+        Environment: environment.name
+      }
     }]
   ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */

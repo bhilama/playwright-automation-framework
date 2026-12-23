@@ -259,9 +259,9 @@ test('Should propagate an error when a network timeout occurs.', async ({logger}
         environment.apiTimeout
     );    
 
-    await expect(apiClient.get('/users')).rejects.toThrow('Network timed out')
+    await expect(apiClient.get('/users'), 'API request should propagate the network timeout error').rejects.toThrow('Network timed out')
 
-    expect(authCallCount).toBe(1);
-    expect(apiCallCount).toBe(1);
-    expect(capturedTimeout).toBe(environment.apiTimeout);
+    expect(authCallCount,'Authentication should be called exactly once').toBe(1);
+    expect(apiCallCount, 'API request should be attempted exactly once').toBe(1);
+    expect(capturedTimeout, 'API request should use the configured timeout').toBe(environment.apiTimeout);
 })

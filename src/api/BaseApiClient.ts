@@ -71,8 +71,12 @@ export class BaseApiClient {
         });
 
             }catch(err){
-            this.logger.error(`Exception encountered: ${err}`);
-            throw err;       
+            const errorMessage = err instanceof Error
+            ? err.message
+            : String(err);
+
+            this.logger.error(`Network exception during ${method} ${url}: ${errorMessage}`);
+            throw err;     
         }
 
         this.logger.info(`${method} response status: ${response.status()}`);
