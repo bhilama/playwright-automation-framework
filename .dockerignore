@@ -1,6 +1,18 @@
 node_modules
-.git
+
+# Git
+.git/
+
+
 playwright-report
 test-results
 coverage
 .env
+
+# Allure reports and raw results
+allure-results/
+allure-report/
+
+# OS files
+.DS_Store
+Thumbs.db

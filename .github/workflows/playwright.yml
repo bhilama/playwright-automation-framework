@@ -26,11 +26,31 @@ jobs:
           -e API_USER_NAME \
           -e API_PASSWORD \
           -v "${{ github.workspace }}/playwright-report:/app/playwright-report" \
+          -v "${{ github.workspace }}/allure-results:/app/allure-results" \
           playwright-automation-framework:1.0 \
           npx playwright test
-    - uses: actions/upload-artifact@v4
+
+    - name: Generate Allure report
       if: ${{ !cancelled() }}
+      run: |
+        docker run --rm --init \
+          -v "${{ github.workspace }}/allure-results:/app/allure-results" \
+          -v "${{ github.workspace }}/allure-report:/output" \
+          playwright-automation-framework:1.0 \
+          sh -c "npx allure generate allure-results --clean -o /tmp/allure-report && mkdir -p /output && cp -r /tmp/allure-report/. /output/"
+
+    - name: Upload Playwright report
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v4
       with:
         name: playwright-report
         path: playwright-report/
+        retention-days: 30
+
+    - name: Upload Allure report
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: allure-report
+        path: allure-report/
         retention-days: 30

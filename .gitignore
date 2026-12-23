@@ -6,3 +6,9 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+# Allure reports and raw results
+allure-results/
+allure-report/
+# OS files
+.DS_Store
+Thumbs.db
