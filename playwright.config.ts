@@ -37,6 +37,8 @@ export default defineConfig({
     }],
     ['allure-playwright', {
       resultsDir: 'allure-results',
+      detail:false,
+      reportMatchers:true,
       environmentInfo: {
         Environment: environment.name
       }
@@ -54,8 +56,8 @@ export default defineConfig({
     video: 'retain-on-failure',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    //trace: 'on-first-retry',
-    trace: 'retain-on-failure'
+    trace: 'on'
+    //trace: 'retain-on-failure'
   },
 
   /* Configure projects for major browsers */
