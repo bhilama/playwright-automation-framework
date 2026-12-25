@@ -35,7 +35,8 @@ export default defineConfig({
       environmentInfo: {
         Environment: environment.name
       }
-    }]
+    }],
+    ['./src/reporters/ExecutionMetricsReporter.ts']
   ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
