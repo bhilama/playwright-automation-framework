@@ -30,7 +30,6 @@ export default defineConfig({
     }],
     ['allure-playwright', {
       resultsDir: 'allure-results',
-      detail:false,
       reportMatchers:true,
       environmentInfo: {
         Environment: environment.name

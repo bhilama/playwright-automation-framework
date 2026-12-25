@@ -28,7 +28,7 @@ jobs:
           -e API_USER_NAME \
           -e API_PASSWORD \
           playwright-automation-framework:1.0 \
-          npx playwright test --grep "@smoke" --reporter=list
+          npx playwright test --grep "@smoke"
 
     - name: Run Playwright tests
       run: |
