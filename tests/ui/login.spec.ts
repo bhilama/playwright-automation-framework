@@ -6,7 +6,7 @@ import loginData from '../../src/testdata/login-testdata.json';
 
 const env = getEnvironment();
 
-test(`User should log in successfully with valid credentials.`, async ({loginPage, dashboardPage}) =>{
+test(`User should log in successfully with valid credentials.`, {tag: ['@smoke', '@regression']}, async ({loginPage, dashboardPage}) =>{
     const userName = env.username;
     const password = env.password;
 
@@ -35,3 +35,4 @@ for(const data of loginData){
         logger.info(`Scenario passed: ${data.scenario}`);
     });
 };
+

@@ -39,7 +39,8 @@ test('Should throw an error when API returns an unexpected HTTP status', async (
         logger,
         'https://dummy-auth-server.com',
         'test-user',
-        'test-password'
+        'test-password',
+        environment.apiTimeout
     );
 
     const apiClient = new BaseApiClient(
@@ -92,7 +93,8 @@ test('Should not throw an error when the expected HTTP status is returned.', asy
         logger,
         'https://dummy-auth-server.com',
         'test-user',
-        'test-password'
+        'test-password',
+        environment.apiTimeout
     );
 
     const apiClient = new BaseApiClient(
@@ -145,7 +147,8 @@ test('Should throw an error when the actual HTTP status differs from the expecte
         logger,
         'https://dummy-auth-server.com',
         'test-user',
-        'test-password'
+        'test-password',
+        environment.apiTimeout
     );
 
     const apiClient = new BaseApiClient(
@@ -195,7 +198,8 @@ test('Should propagate an error when a network failure occurs.', async ({logger}
         logger,
         'https://dummy-auth-server.com',
         'test-user',
-        'test-password'
+        'test-password',
+        environment.apiTimeout
     );
 
     const apiClient = new BaseApiClient(
@@ -248,7 +252,8 @@ test('Should propagate an error when a network timeout occurs', async ({logger})
         logger,
         'https://dummy-auth-server.com',
         'test-user',
-        'test-password'
+        'test-password',
+        environment.apiTimeout
     );
 
     const apiClient = new BaseApiClient(

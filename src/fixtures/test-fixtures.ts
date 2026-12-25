@@ -45,7 +45,8 @@ export const test = base.extend<TestFixtures>({
             logger,
             environment.authBaseURL,
             environment.apiUsername,
-            environment.apiPassword
+            environment.apiPassword,
+            environment.apiTimeout
         )
 
 

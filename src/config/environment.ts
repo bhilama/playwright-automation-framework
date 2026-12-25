@@ -50,7 +50,7 @@ export function getEnvironment(): EnvironmentConfig {
     const apiTimeout = Number(getRequiredValue(process.env.API_TIMEOUT, 'API_TIMEOUT'));
 
     if(!Number.isFinite(apiTimeout) || apiTimeout <=0){
-        throw new Error('API_TIMEOUT must be a valid posititve number');
+        throw new Error('API_TIMEOUT must be a valid positive number');
     }
 
     

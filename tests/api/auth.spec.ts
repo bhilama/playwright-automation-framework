@@ -13,7 +13,8 @@ test('should generate access and refresh token.', async ({request, logger}) => {
         logger,
         environment.authBaseURL,
         environment.apiUsername,
-        environment.apiPassword
+        environment.apiPassword,
+        environment.apiTimeout
     );
 
     const tokenResponse = await authManager.generateToken();
@@ -44,7 +45,7 @@ test('should use cached access token', async ({logger}) => {
     } as any;
 
     const authManager = new AuthManager(
-        mockRequest, logger, 'https://dummy-auth-server.com', 'test-user', 'test-password'
+        mockRequest, logger, 'https://dummy-auth-server.com', 'test-user', 'test-password', environment.apiTimeout
     );
 
     const token1 = await authManager.getAccessToken();
@@ -82,7 +83,7 @@ test('should generate a new token when existing token is expiring soon', async (
         } as any;
 
         const authManager = new AuthManager(
-            mockRequest, logger, 'https://dummy-auth-server.com', 'test-user', 'test-password'
+            mockRequest, logger, 'https://dummy-auth-server.com', 'test-user', 'test-password', environment.apiTimeout
         );
 
         //Generate tokenA at 10 AM
@@ -149,7 +150,8 @@ test('should attach token to outgoing HTTP requests', async ({logger}) =>{
         logger,
         'https://dummy-auth-server.com',
         'test-user',
-        'test-password'
+        'test-password',
+        environment.apiTimeout
     );
 
     const apiClient = new BaseApiClient(
@@ -213,7 +215,8 @@ test('If token generation fails while five concurrent requests are waiting', asy
         logger,
         'https://dummy-auth-server.com',
         'test-user',
-        'test-password'
+        'test-password',
+        environment.apiTimeout
     );
 
     const apiClient = new BaseApiClient(
@@ -285,7 +288,8 @@ test('If token generation fails remaining subsequent request attempt the authent
         logger,
         'https://dummy-auth-server.com',
         'test-user',
-        'test-password'
+        'test-password',
+        environment.apiTimeout
     );
 
     const apiClient = new BaseApiClient(
@@ -320,3 +324,5 @@ test('If token generation fails remaining subsequent request attempt the authent
 
     expect(capturedHeaders[0].Authorization).toBe('Bearer test-access-token');
 })
+
+
