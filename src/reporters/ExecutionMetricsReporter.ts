@@ -44,7 +44,31 @@ class ExecutionMetricsReporter implements Reporter {
         console.log(`\n${project.title}: ${projectTests.length} tests`);
         console.log(`  Passed: ${passed} | Failed: ${failed} | Skipped: ${skipped} | Flaky: ${flaky}`);
         }
+
+        const slowestTests = tests
+        .filter(test => test.outcome() !== 'skipped')
+        .map(test => ({
+            test,
+            duration: test.results.reduce(
+                (total, attempt) => total + attempt.duration,
+                0
+            ),
+        }))
+        .sort((a, b) => b.duration - a.duration)
+        .slice(0, 5);
+
+        if (slowestTests.length > 0) {
+            console.log('\n=== 5 Slowest Tests ===');
+
+            for (const { test, duration } of slowestTests) {
+                console.log(
+                    `${(duration / 1000).toFixed(2)}s | ${test.parent.project()?.name} | ${test.title}`
+                );
+            }
+        }
     }
+
+    
 }
 
 export default ExecutionMetricsReporter;
