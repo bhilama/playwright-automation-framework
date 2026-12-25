@@ -12,13 +12,15 @@ export class AuthManager{
     private refreshToken?: string;
     private tokenExpiresAt?: number;
     private tokenPromise?: Promise<void>;
+    private apiTimeout: number;
 
-    constructor(request: APIRequestContext, logger: Logger, authBaseURL: string, userName: string, password: string){
+    constructor(request: APIRequestContext, logger: Logger, authBaseURL: string, userName: string, password: string, apiTimeout: number){
         this.request = request;
         this.logger = logger;
         this.authBaseURL = authBaseURL;
         this.userName = userName;
         this.password = password;
+        this.apiTimeout = apiTimeout;
     }
 
     async generateToken():Promise<AuthTokenResponse>{
@@ -31,7 +33,8 @@ export class AuthManager{
                     username: this.userName,
                     password: this.password,
                     expiresInMins: 30
-                }
+                },
+                timeout: this.apiTimeout
             }
         );
 

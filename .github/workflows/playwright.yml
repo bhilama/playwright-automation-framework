@@ -18,9 +18,22 @@ jobs:
     - uses: actions/checkout@v4
     - name: Build Docker image
       run: docker build -t playwright-automation-framework:1.0 .
+
+    - name: Run smoke tests
+      run: |
+        docker run --rm --init --ipc=host \
+          -e CI=true \
+          -e USER_NAME \
+          -e PASSWORD \
+          -e API_USER_NAME \
+          -e API_PASSWORD \
+          playwright-automation-framework:1.0 \
+          npx playwright test --grep "@smoke" --reporter=list
+
     - name: Run Playwright tests
       run: |
         docker run --rm --init --ipc=host \
+          -e CI=true \
           -e USER_NAME \
           -e PASSWORD \
           -e API_USER_NAME \

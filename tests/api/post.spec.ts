@@ -4,7 +4,7 @@ import { UpdatePostRequest } from "../../src/api/models/UpdatePostRequest";
 
 
 
-test('Should validate response returned by GET method', async ( {apiClient, validator, logger}) => {
+test('Should validate response returned by GET method', {tag: '@smoke'}, async ( {apiClient, validator, logger}) => {
     logger.info('Starting GET API test.');
 
     const response = await apiClient.get('/posts/1');
@@ -27,7 +27,7 @@ test('Should validate response returned by GET method', async ( {apiClient, vali
     logger.info(JSON.stringify(responseBody, null, 2));
 });
 
-test('Create POST request', async ( { apiClient, logger}) => {
+test('Create POST request', {tag: '@smoke'}, async ( { apiClient, logger}) => {
 
     const postData: CreatePostRequest = {
         title: 'Playwright API Automation',
