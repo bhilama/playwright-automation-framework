@@ -10,6 +10,7 @@ import { ResponseValidator } from '../utilities/ResponseValidator';
 const environment = getEnvironment();
 
 
+// Define the custom fixtures available to tests.
 type TestFixtures = {
     loginPage: LoginPage;
     dashboardPage: DashboardPage;
@@ -20,26 +21,30 @@ type TestFixtures = {
 };
 
 export const test = base.extend<TestFixtures>({
+    // Create a login page object for UI tests.
     loginPage: async ({page, logger}, use) =>{
         const loginPage = new LoginPage(page, logger);
 
         await use(loginPage);
     },
 
+    // Create a dashboard page object for UI tests.
     dashboardPage: async ({page, logger}, use) =>{
         const dashboardPage = new DashboardPage(page, logger);
         
         await use(dashboardPage);
     },
 
+    // Create a shared logger instance for each test.
     logger: async ({}, use) => {
         const logger = new Logger();
 
         await use(logger);
     },
 
+    // Build an authenticated API client using environment settings.
     apiClient: async ({request, logger}, use) => {
-        //Create AuthManager object
+        // Create the authentication manager used to obtain API tokens.
         const authManager = new AuthManager(
             request,
             logger,
@@ -56,8 +61,10 @@ export const test = base.extend<TestFixtures>({
     },
 
 
+    // Provide response validation helpers to tests.
     validator: async ({}, use) => await use(new ResponseValidator()),
 
+    // Automatically log test start and final status.
     testLifeCycle: [async ({logger}, use, testInfo) => {
         const testName = testInfo.title;
 

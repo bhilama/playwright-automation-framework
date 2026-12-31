@@ -8,6 +8,7 @@ export interface FieldValidationRule{
 
 export class ResponseValidator{
 
+    // Check required fields, including nested fields and array elements.
     private validateRequiredFields(
         response: Record<string, unknown>,
         rules: FieldValidationRule[]
@@ -23,6 +24,7 @@ export class ResponseValidator{
         }
     }
 
+    // Verify that each field matches the configured JavaScript type.
     private validateDataTypes(
         response: Record<string, unknown>,
         rules: FieldValidationRule[]
@@ -41,7 +43,7 @@ export class ResponseValidator{
         }
     }
 
-
+    // Compare fields with fixed expected values when a rule provides one.
     private validateExpectedValues(
         response: Record<string, unknown>,
         rules: FieldValidationRule[]
@@ -60,7 +62,7 @@ export class ResponseValidator{
         }
     }
 
-
+    // Resolve dotted field paths and numeric array indexes.
     private getNestedValue(response: Record<string, unknown>, fieldPath: string): unknown{
         const parts = fieldPath.split('.');
         let value: unknown = response;
@@ -100,6 +102,7 @@ export class ResponseValidator{
         response: Record<string, unknown>,
         rules: FieldValidationRule[]
     ): void{
+        // Run required-field, type, and value validations in sequence.
         this.validateRequiredFields(response, rules);
         this.validateDataTypes(response, rules);
         this.validateExpectedValues(response, rules);
