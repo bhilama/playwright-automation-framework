@@ -47,13 +47,14 @@ export function getEnvironment(): EnvironmentConfig {
         );
     }
 
+    // Convert and validate the API timeout before creating the configuration.
     const apiTimeout = Number(getRequiredValue(process.env.API_TIMEOUT, 'API_TIMEOUT'));
 
     if(!Number.isFinite(apiTimeout) || apiTimeout <=0){
         throw new Error('API_TIMEOUT must be a valid positive number');
     }
 
-    
+    // Return the loaded environment settings for use across the framework.
     return {
         name: environmentName,
         baseURL: getRequiredValue(process.env.BASE_URL, 'BASE_URL'),

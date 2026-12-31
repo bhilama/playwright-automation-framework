@@ -13,6 +13,7 @@ export class LoginPage extends BasePage{
 
     constructor( readonly page: Page, logger: Logger){
         super(page, logger);
+        // Locate the login form fields and validation messages.
         this.userNameTextbox = this.page.getByRole('textbox', {name: 'Username'});
         this.passwordTextbox = this.page.getByRole('textbox', {name: 'Password'});
         this.loginButton = this.page.getByRole('button', {name: 'Login'});
@@ -20,18 +21,14 @@ export class LoginPage extends BasePage{
         this.requiredCredentialMsg = this.page.getByText('Required');
     };    
     
-
+    // Open the login page.
     async navigate():Promise<void>{
         this.logger.info('Navigate to login page.');
         await this.page.goto('/');
         this.logger.info('Login page navigation completed.');
     };
 
-
-    /*
-    This method accepts any value for user name and password provided by the calling method.
-    e.g. empty string, string with some spaces, string with alpha-numeric value.
-    */
+    // Enter the supplied credentials and submit the login form.
     async login(userName: string, password: string): Promise<void>{
         this.logger.info('Entering username.');
         await this.userNameTextbox.fill(userName);    

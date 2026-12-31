@@ -24,6 +24,7 @@ export class AuthManager{
     }
 
     async generateToken():Promise<AuthTokenResponse>{
+        // Request a new access and refresh token from the authentication endpoint.
         const url = new URL('/auth/login', this.authBaseURL).toString();
         this.logger.info('Generating authentication token');
 
@@ -42,6 +43,7 @@ export class AuthManager{
             throw new Error(`Token generation failed. HTTP Status: ${response.status()}`);
         }
 
+        // Verify the response contains both tokens before storing it.
         const tokenResponse: AuthTokenResponse = await response.json();
 
         if(!tokenResponse.accessToken || !tokenResponse.refreshToken){
@@ -57,7 +59,9 @@ export class AuthManager{
 
     async getAccessToken(): Promise<string>{
 
+        // Refresh the token when missing or close to expiration.
         if (!this.accessToken || this.isTokenExpiringSoon()) {
+            // Reuse one in-progress request for concurrent token callers.
             if (!this.tokenPromise) {
                 this.tokenPromise = this.generateToken()
                     .then(() => undefined)
@@ -76,10 +80,12 @@ export class AuthManager{
     }
 
     private isTokenExpiringSoon(): boolean{
+        // Refresh one minute before the estimated expiration time.
         return this.tokenExpiresAt === undefined || Date.now() >= this.tokenExpiresAt - (60 * 1000);
     }
 
     private storeToken(tokenResponse:AuthTokenResponse ): void{        
+        // Tokens are issued with a 30-minute lifetime.
         this.accessToken = tokenResponse.accessToken;
         this.refreshToken = tokenResponse.refreshToken;
         this.tokenExpiresAt = Date.now() + (30 * 60 * 1000);

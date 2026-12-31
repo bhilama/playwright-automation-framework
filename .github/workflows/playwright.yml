@@ -1,13 +1,19 @@
 name: Playwright Tests
+
+# Run tests when code is pushed or a pull request targets the main branches.
 on:
   push:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+
+# Run the test suite on a GitHub-hosted Ubuntu runner.
 jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
+
+    # Make secrets available to the Docker containers.
     env:
       USER_NAME: ${{ secrets.USER_NAME }}
       PASSWORD: ${{ secrets.PASSWORD }}
@@ -15,10 +21,14 @@ jobs:
       API_PASSWORD: ${{ secrets.API_PASSWORD}}
 
     steps:
+    # Check out the repository code.
     - uses: actions/checkout@v4
+
+    # Build the image that contains Playwright and the test dependencies.
     - name: Build Docker image
       run: docker build -t playwright-automation-framework:1.0 .
 
+    # Run only the tests marked for smoke testing.
     - name: Run smoke tests
       run: |
         docker run --rm --init --ipc=host \
@@ -30,6 +40,7 @@ jobs:
           playwright-automation-framework:1.0 \
           npx playwright test --grep "@smoke"
 
+    # Run the complete Playwright test suite and save report output locally.
     - name: Run Playwright tests
       run: |
         docker run --rm --init --ipc=host \
@@ -43,6 +54,7 @@ jobs:
           playwright-automation-framework:1.0 \
           npx playwright test
 
+    # Summarize the Allure result files produced by the tests.
     - name: Verify Allure results
       run: |
         echo "Allure result file count:"
@@ -50,11 +62,12 @@ jobs:
         echo "Sample result files:"
         ls -lh allure-results | head -20
 
-    # Restore Allure history only for pushes to main
+    # Create a directory for Allure trend history on main branch pushes.
     - name: Prepare Allure history
       if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       run: mkdir -p allure-history
 
+    # Restore cached Allure history to preserve report trends.
     - name: Restore previous Allure history
       if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       uses: actions/cache@v4
@@ -64,6 +77,7 @@ jobs:
        restore-keys: |
         allure-history-main-
     
+    # Generate the Allure HTML report from the test results.
     - name: Generate Allure report
       if: ${{ !cancelled() }}
       run: |
@@ -74,6 +88,7 @@ jobs:
           playwright-automation-framework:1.0 \
           sh -c "npx allure generate allure-results --clean -o /tmp/allure-report && mkdir -p /output && cp -r /tmp/allure-report/. /output/"
 
+    # Confirm that Allure generated a history file after a main branch push.
     - name: Verify Allure history
       if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       run: |
@@ -86,6 +101,7 @@ jobs:
           exit 1
         fi
     
+    # Upload the Playwright report as a downloadable workflow artifact.
     - name: Upload Playwright report
       if: ${{ !cancelled() }}
       uses: actions/upload-artifact@v4
@@ -94,6 +110,7 @@ jobs:
         path: playwright-report/
         retention-days: 30
 
+    # Upload the Allure report as a downloadable workflow artifact.
     - name: Upload Allure report
       if: ${{ !cancelled() }}
       uses: actions/upload-artifact@v4

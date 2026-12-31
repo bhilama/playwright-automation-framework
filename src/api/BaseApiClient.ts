@@ -20,26 +20,31 @@ export class BaseApiClient {
     }
 
     async get(endpoint: string, expectedStatus?: number): Promise<APIResponse> {
+        // Send a GET request with no request body.
         return this.sendRequest('GET', endpoint, undefined, expectedStatus);
     };
 
 
     async post<T>(endpoint: string, requestBody: T, expectedStatus?: number): Promise<APIResponse>{        
+        // Send a POST request with a JSON-compatible body.
         return this.sendRequest('POST', endpoint, requestBody, expectedStatus);
     };
 
 
     async put<T>(endpoint: string, requestBody: T, expectedStatus?: number): Promise<APIResponse>{        
+        // Send a PUT request with a JSON-compatible body.
         return this.sendRequest('PUT', endpoint, requestBody, expectedStatus);
     };
 
 
     async patch<T>(endpoint: string, requestBody: T, expectedStatus?: number): Promise<APIResponse>{
+        // Send a PATCH request with a JSON-compatible body.
         return this.sendRequest('PATCH', endpoint, requestBody, expectedStatus);
     };
 
 
     async delete(endpoint: string, expectedStatus?: number): Promise<APIResponse>{
+        // Send a DELETE request with no request body.
         return this.sendRequest('DELETE', endpoint, undefined, expectedStatus);
     };
 
@@ -54,7 +59,7 @@ export class BaseApiClient {
 
         this.logger.info(`Sending ${method} request to ${url}`);
 
-        //Get Access token
+        // Add authentication before sending the API request.
         const token = await this.authManager.getAccessToken();
         const headers = {
             Authorization: `Bearer ${token}`
@@ -63,6 +68,7 @@ export class BaseApiClient {
         let response: APIResponse;
 
         try{
+        // Send the request and surface network failures with the request details.
         response = await this.request.fetch(url, {
             method: method,
             headers: headers,
@@ -81,6 +87,7 @@ export class BaseApiClient {
 
         this.logger.info(`${method} response status: ${response.status()}`);
 
+        // Validate the exact status or accept any successful status by default.
         if(expectedStatus !== undefined && response.status() !== expectedStatus){            
             throw new Error(`API request failed. Method: ${method}, URL: ${url}, Actual Status: ${response.status()}`);            
         }

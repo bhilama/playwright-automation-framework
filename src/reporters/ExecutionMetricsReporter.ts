@@ -8,6 +8,7 @@ import type {
 class ExecutionMetricsReporter implements Reporter {
     private suite!: Suite;
 
+    // Save the test suite so results can be processed when execution finishes.
     onBegin(_config: FullConfig, suite: Suite): void {
         this.suite = suite;
     }
@@ -15,6 +16,7 @@ class ExecutionMetricsReporter implements Reporter {
     onEnd(result: FullResult): void {
         const tests = this.suite.allTests();
 
+        // Calculate overall test outcomes and pass percentage.
         const passed = tests.filter(test => test.outcome() === 'expected').length;
         const failed = tests.filter(test => test.outcome() === 'unexpected').length;
         const skipped = tests.filter(test => test.outcome() === 'skipped').length;
@@ -31,9 +33,10 @@ class ExecutionMetricsReporter implements Reporter {
         console.log(`Duration: ${(result.duration / 1000).toFixed(2)}s`);
         console.log(`Pass percentage: ${passPercentage.toFixed(2)}%`);
 
+        // Print outcome totals for each Playwright project.
         const projects = this.suite.suites;
 
-        for (const project of this.suite.suites) {
+        for (const project of projects) {
         const projectTests = project.allTests();
 
         const passed = projectTests.filter(test => test.outcome() === 'expected').length;
@@ -45,6 +48,7 @@ class ExecutionMetricsReporter implements Reporter {
         console.log(`  Passed: ${passed} | Failed: ${failed} | Skipped: ${skipped} | Flaky: ${flaky}`);
         }
 
+        // Find and display the five tests with the longest total duration.
         const slowestTests = tests
         .filter(test => test.outcome() !== 'skipped')
         .map(test => ({
